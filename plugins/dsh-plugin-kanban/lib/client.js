@@ -611,6 +611,20 @@ body[data-ds-dark-theme] .dsb-root {
   border-color: color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent);
 }
 .dsb-date-mark { color: var(--dsw-alias-label-tertiary); }
+/* Creation time wears the same frame as the two date rows — one shape for one
+   kind of fact — but it is not a picker: nothing opens, so it gets no pointer
+   cursor and no hover, and the value sits one step quieter than the dates you
+   can change. */
+.dsb-date-trigger[data-readonly="true"] {
+  cursor: default;
+}
+.dsb-date-trigger[data-readonly="true"] .dsb-date-value {
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.dsb-date-trigger[data-readonly="true"] .dsb-date-mark {
+  opacity: 0.5;
+}
 
 /* Waiting on a person is a property of a card, not a column. It sits in the
    footer beside the run button: both are things you do to a card that cannot
@@ -1776,6 +1790,22 @@ body[data-ds-dark-theme] .dsb-root {
       return sameYear ? `${day} ${clock}` : `${date.getFullYear()}-${day}`;
     }
 
+    /**
+     * Full local timestamp for read-only facts: `2026/11/30 10:22`. The date
+     * rows say "not set" for an empty value, which would be a lie for a fact
+     * every card has, so this one always prints something.
+     * @param {number} at - epoch milliseconds.
+     * @returns {string} text.
+     */
+    function formatStamp(at) {
+      const date = new Date(Number(at) || Date.now());
+      const pad = (value) => String(value).padStart(2, '0');
+      return (
+        `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}` +
+        ` ${pad(date.getHours())}:${pad(date.getMinutes())}`
+      );
+    }
+
     /** Roughly how tall the calendar paints, used to decide which side it opens on. */
     const CALENDAR_HEIGHT = 300;
 
@@ -2188,6 +2218,23 @@ body[data-ds-dark-theme] .dsb-root {
             dateField('start', 'dsb-start', card.startDate),
             h('label', { className: 'dsb-field-label', htmlFor: 'dsb-due' }, '截止'),
             dateField('due', 'dsb-due', card.dueDate),
+            h('span', { className: 'dsb-field-label', id: 'dsb-created-label' }, '创建'),
+            // Same frame as 开始 / 截止 so the three time rows line up, but this
+            // one is a record: not a button, no picker, no hover. The calendar
+            // mark stays as the sign of what kind of value it is.
+            h(
+              'div',
+              {
+                className: 'dsb-control dsb-date-trigger',
+                'data-readonly': 'true',
+                'data-empty': card.createdAt ? undefined : 'true',
+                'aria-labelledby': 'dsb-created-label',
+                'aria-readonly': 'true',
+                title: '创建时间不可修改',
+              },
+              h('span', { className: 'dsb-date-value' }, formatStamp(card.createdAt)),
+              h('span', { className: 'dsb-date-mark' }, h(CalendarIcon, { size: 14 })),
+            ),
             calendar
               ? h(
                   'div',

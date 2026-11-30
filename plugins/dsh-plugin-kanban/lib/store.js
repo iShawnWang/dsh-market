@@ -169,6 +169,53 @@ function placeCard(columnId, oldNames) {
 }
 
 /**
+ * When a card was made.
+ *
+ * The field is read-only in the panel, so the only way a card can lack one is
+ * that it was written before the field existed. Its change log still remembers
+ * the first thing that happened to it, and the log always starts at creation —
+ * so the oldest entry is the best available answer. A card with neither falls
+ * back to now: a wrong-but-honest timestamp beats an empty row, and
+ * `BoardStore.migrateCreatedAt` writes the answer down so it stops moving.
+ *
+ * @param {object} card - stored card.
+ * @returns {number} epoch milliseconds.
+ */
+function resolveCreatedAt(card) {
+  const stored = Number(card.createdAt);
+  if (Number.isFinite(stored) && stored > 0) return stored;
+  const entries = Array.isArray(card.history) ? card.history : [];
+  const times = entries
+    .map((entry) => Number(entry && typeof entry === 'object' ? entry.at : NaN))
+    .filter((at) => Number.isFinite(at) && at > 0);
+  if (times.length > 0) return Math.min(...times);
+  return Date.now();
+}
+
+/**
+ * Whether any stored card still lacks a usable creation time.
+ *
+ * This is the migration's trigger. Reads never write — a board that is already
+ * complete must not be rewritten just because someone looked at it — so the one
+ * place that needs to answer "is there anything to freeze?" asks here.
+ *
+ * @param {unknown} value - parsed JSON straight off disk.
+ * @returns {boolean} whether a write is needed.
+ */
+function hasCardsWithoutCreatedAt(value) {
+  if (!value || typeof value !== 'object' || !Array.isArray(value.projects)) return false;
+  for (const project of value.projects) {
+    if (!project || typeof project !== 'object' || !Array.isArray(project.cards)) continue;
+    for (const card of project.cards) {
+      if (!card || typeof card !== 'object') continue;
+      const at = Number(card.createdAt);
+      if (!Number.isFinite(at) || at <= 0) return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Coerce whatever was on disk into a document the panel can render.
  * A hand-edited or truncated file must not take the whole tab down.
  * @param {unknown} value - parsed JSON.
@@ -192,7 +239,7 @@ export function normalize(value) {
         ? project.cards
             .filter((card) => card && typeof card === 'object')
             .map((card) => {
-              const createdAt = Number(card.createdAt ?? Date.now());
+              const createdAt = resolveCreatedAt(card);
               const startDate = typeof card.startDate === 'string' ? card.startDate : null;
               const dueDate = typeof card.dueDate === 'string' ? card.dueDate : null;
               // Cards written before the change log existed get one entry
@@ -298,6 +345,41 @@ export class BoardStore {
     const document = emptyDocument();
     await this.write(document);
     return document;
+  }
+
+  /**
+   * Freeze an inferred creation time into the file.
+   *
+   * A card written before the field existed has no creation time; `normalize`
+   * infers one from its change log, or falls back to today. The fallback would
+   * otherwise move on every read ("today" is always today), so the guess is
+   * written down once — then it is a fact of the file like any other.
+   *
+   * Runs through the write queue rather than beside it: a read that wrote on its
+   * own could land after a concurrent mutation and undo it.
+   *
+   * @returns {Promise<boolean>} whether anything was written.
+   */
+  migrateCreatedAt() {
+    const run = this.queue.then(async () => {
+      const text = await readFile(this.file, 'utf8').catch(() => '');
+      if (!text.trim()) return false;
+      let raw;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        // A damaged file belongs to read(), which quarantines it.
+        return false;
+      }
+      if (!hasCardsWithoutCreatedAt(raw)) return false;
+      await this.write(normalize(raw));
+      return true;
+    });
+    this.queue = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
   }
 
   /**

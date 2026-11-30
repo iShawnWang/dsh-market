@@ -36,6 +36,12 @@ export function apply(ctx, config) {
   const runtime = createRuntime(ctx);
   registerBridge(ctx, store, runtime);
   registerTools(ctx, store);
+  // Cards written before the creation timestamp existed get one inferred from
+  // their change log, and cards with no log fall back to "now". That fallback
+  // would keep sliding on every read, so it is frozen into the file once, at
+  // load, instead of being re-guessed forever. Best effort: a board that cannot
+  // be written yet (or is damaged) is not a reason to fail the plugin.
+  void store.migrateCreatedAt().catch(() => {});
 }
 
 /**
@@ -622,6 +628,7 @@ function registerTools(ctx, store) {
                         needsHuman: card.needsHuman === true,
                         startDate: card.startDate,
                         dueDate: card.dueDate,
+                        createdAt: card.createdAt,
                       })),
                   })),
                 })),
