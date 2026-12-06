@@ -22,7 +22,7 @@
 | [dsh-auto-proxy](plugins/dsh-auto-proxy/README.md) | 网络请求失败时提醒 agent「本机可能开着代理」，默认仍直连；试通过的代理地址会被记住，下一个会话可以直接用 | 工具 | 实验 | 0.3.0 |
 | [dsh-plugin-zentao](plugins/dsh-plugin-zentao/README.md) | 侧边栏「禅道」：列出指派给我的 Bug，点开在面板内读详情（重现步骤、动态、属性、截图），只读不写 | 工具 | 内网 | 0.1.1 |
 | [dsh-plugin-fe-homepage](plugins/dsh-plugin-fe-homepage/README.md) | 侧边栏「前端主页」：一个标签看全每个项目的开发、测试、预生产、生产地址，另有常用入口、接口环境和小程序发版步骤 | 工具 | 内网 | 0.1.5 |
-| [dsh-plugin-kanban](plugins/dsh-plugin-kanban/README.md) | 侧边栏「看板」：拖动卡片在待规划、待办、进行中、待验收、已完成之间流转，可以在对话里让智能体建卡，点「开始执行」为这张卡新开一个会话 | 工具 | — | 0.2.1 |
+| [dsh-plugin-kanban](plugins/dsh-plugin-kanban/README.md) | 侧边栏「任务看板」：拖动卡片在待规划、待办、进行中、待验收、已完成之间流转，可以在对话里让智能体建卡，点「开始执行」为这张卡新开一个会话 | 工具 | — | 0.2.2 |
 
 ## 新增修改插件
 
