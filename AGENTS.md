@@ -7,7 +7,9 @@
 - 本仓库所有面向人的文档**只用中文**：`README.md`、`plugins/*/README.md`、以及后续新增的说明文件。
 - 不再维护英文版 README，也不再新建 `README.en.md` / `README.zh.md` 之类的双语副本。
 - 代码注释、日志与提交信息不受此限，保持当前的英文风格即可。
-- `market/` 下的 `en` / `zh-cn` 是 DSH 索引格式要求的字段，不是文档，不要删除。
+- `market/` 下的 `en` / `zh` 是 DSH 索引格式要求的字段，不是文档，不要删除。
+- 中文键一律写 `zh`，不要写 `zh-cn`：DSH 的 locale id 只有 `zh` / `en`，解析时把 id 转小写后直接查键，
+  `zh-cn` 永远查不到，界面会退回到 `en`。
 
 ## 前端原则
 
@@ -67,7 +69,7 @@ DSH 通过 `git+https://…git#<commit>&path:/plugins/<pkg>` 安装插件，索�
    - `cordis.patch.yml`——补丁层，向 loader 插入一条同名条目。
    - `lib/index.js`（宿主端）和可选 `lib/client.js`（浏览器端）。
    - `README.md`——「发现」的详情页读的就是这份文件，写它等于写插件介绍。
-2. **写展示信息** `market/meta/<name>.json`：`title`、`description`（都要 `en` / `zh-cn` 两份）、
+2. **写展示信息** `market/meta/<name>.json`：`title`、`description`（都要 `en` / `zh` 两份，键名是 `zh` 不是 `zh-cn`）、
    `icon`、`category`、`labels`、`keywords`、`repository`。`category` 和 `labels` 必须是
    `market/base.json` 里声明过的 id，出现未声明的值会让**整个索引**被拒绝；要新增分类或标签，
    先在 `base.json` 的 `metadata.categories` / `metadata.labels` 里加。

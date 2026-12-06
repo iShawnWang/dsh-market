@@ -2,26 +2,26 @@
   "format": 1,
   "title": {
     "en": "DSH Market",
-    "zh-cn": "DSH 插件市场"
+    "zh": "DSH 插件市场"
   },
   "description": {
     "en": "A DSH plugin market that lives entirely in one Git repository: the index is a JSON file in the repo, plugins are subdirectories of the same repo.",
-    "zh-cn": "完全托管在一个 Git 仓库里的 DSH 插件市场：索引是仓库中的一个 JSON 文件，插件是同一个仓库的子目录。"
+    "zh": "完全托管在一个 Git 仓库里的 DSH 插件市场：索引是仓库中的一个 JSON 文件，插件是同一个仓库的子目录。"
   },
   "metadata": {
     "categories": {
-      "platform": { "title": { "en": "Platform", "zh-cn": "平台" } },
-      "tools": { "title": { "en": "Tools", "zh-cn": "工具" } },
-      "deploy": { "title": { "en": "Deploy", "zh-cn": "发布部署" } }
+      "platform": { "title": { "en": "Platform", "zh": "平台" } },
+      "tools": { "title": { "en": "Tools", "zh": "工具" } },
+      "deploy": { "title": { "en": "Deploy", "zh": "发布部署" } }
     },
     "labels": {
-      "demo": { "title": { "en": "Demo", "zh-cn": "示例" } },
-      "experimental": { "title": { "en": "Experimental", "zh-cn": "实验" } },
-      "release": { "title": { "en": "Release", "zh-cn": "发版" } },
-      "internal": { "title": { "en": "Internal", "zh-cn": "内网" } }
+      "demo": { "title": { "en": "Demo", "zh": "示例" } },
+      "experimental": { "title": { "en": "Experimental", "zh": "实验" } },
+      "release": { "title": { "en": "Release", "zh": "发版" } },
+      "internal": { "title": { "en": "Internal", "zh": "内网" } }
     },
     "sortKeys": {
-      "updated": { "title": { "en": "Recently updated", "zh-cn": "最近更新" }, "order": "desc" }
+      "updated": { "title": { "en": "Recently updated", "zh": "最近更新" }, "order": "desc" }
     }
   }
 }
