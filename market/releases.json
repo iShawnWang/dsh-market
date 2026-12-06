@@ -155,6 +155,14 @@
   ],
   "dsh-plugin-kanban": [
     {
+      "version": "0.2.2",
+      "publishTimestamp": 1796549796,
+      "engines": {
+        "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+      },
+      "commit": "1e50d3b7fd0ca6d57b55113207812f781a919fdd"
+    },
+    {
       "version": "0.2.1",
       "publishTimestamp": 1796007472,
       "engines": {
