@@ -9,7 +9,6 @@
 | 任意地区 | `https://raw.githubusercontent.com/iShawnWang/dsh-market/main/market/index.json` |
 | 中国大陆 | `https://gcore.jsdelivr.net/gh/iShawnWang/dsh-market@main/market/index.json` |
 | 中国大陆（备选） | `https://gh-proxy.com/https://raw.githubusercontent.com/iShawnWang/dsh-market/main/market/index.json` |
-| 中国大陆（备选） | `https://ghfast.top/https://raw.githubusercontent.com/iShawnWang/dsh-market/main/market/index.json` |
 
 1. 插件 → 实验性插件 → 开启 **自定义插件索引**。
 2. 插件 → 发现 → 管理索引源… → 粘贴地址。索引源只能由用户添加。
