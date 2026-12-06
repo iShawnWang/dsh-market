@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-kanban",
-  "version": "0.2.1",
-  "description": "看板：一个纯 JSON 存储、无账号、无后端的 DSH 原生看板，左栏一个标签就是全部入口。",
+  "version": "0.2.2",
+  "description": "任务看板：一个纯 JSON 存储、无账号、无后端的 DSH 原生任务看板，左栏一个标签就是全部入口。",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -10,7 +10,8 @@
     "dsh-plugin",
     "board",
     "kanban",
-    "看板"
+    "看板",
+    "任务看板"
   ],
   "exports": {
     ".": "./lib/index.js",

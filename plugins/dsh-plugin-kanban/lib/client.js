@@ -2412,7 +2412,7 @@ body[data-ds-dark-theme] .dsb-root {
         );
         ctx.slots.inject('sidebar.panellist', () =>
           ctx.slots.register(
-            { name: 'sidebar.panellist', id: PANEL_ID, order: 50, label: '看板' },
+            { name: 'sidebar.panellist', id: PANEL_ID, order: 50, label: '任务看板' },
             BoardIcon,
           ),
         );
