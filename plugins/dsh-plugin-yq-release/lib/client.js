@@ -87,6 +87,42 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /** Safari sends the closing keydown just after `compositionend`. */
+    const COMPOSITION_GRACE_MS = 10;
+
+    /**
+     * Composition state a keydown can trust. Enter that closes a pinyin
+     * composition is still a keydown; committing on it makes the IME replay its
+     * buffer, which is how a typed word arrives twice.
+     * @returns {(event: KeyboardEvent) => boolean} true while a composition owns the key.
+     */
+    function useComposition() {
+      const composing = React.useRef(false);
+      const until = React.useRef(0);
+
+      React.useEffect(() => {
+        const start = () => {
+          composing.current = true;
+        };
+        const end = () => {
+          composing.current = false;
+          until.current = Date.now() + COMPOSITION_GRACE_MS;
+        };
+        document.addEventListener('compositionstart', start, true);
+        document.addEventListener('compositionend', end, true);
+        return () => {
+          document.removeEventListener('compositionstart', start, true);
+          document.removeEventListener('compositionend', end, true);
+        };
+      }, []);
+
+      return React.useCallback((event) => {
+        // oxlint-disable-next-line typescript/no-deprecated
+        if (event?.isComposing === true || event?.keyCode === 229) return true;
+        return composing.current || Date.now() < until.current;
+      }, []);
+    }
+
     /**
      * POST one bridge endpoint. Errors are surfaced as data, not thrown, so the
      * panel can keep rendering whatever it already had.
@@ -509,6 +545,7 @@ window.__ModuleLoader__.load({
         () => readStoredFlag(CONFIG_OPEN_KEY) ?? false,
       );
       const [drafts, setDrafts] = React.useState({});
+      const isComposing = useComposition();
 
       const refresh = React.useCallback(async () => {
         try {
@@ -663,6 +700,7 @@ window.__ModuleLoader__.load({
                           },
                           onBlur: () => void saveField(definition),
                           onKeyDown: (event) => {
+                            if (isComposing(event)) return;
                             if (event.key === 'Enter') {
                               event.preventDefault();
                               event.currentTarget.blur();

@@ -87,6 +87,42 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /* Safari sends the closing keydown just after `compositionend`. */
+    const COMPOSITION_GRACE_MS = 10;
+
+    /**
+     * Composition state a keydown can trust. Enter that closes a pinyin
+     * composition also submits the form it sits in; saving on it would store
+     * whatever the IME had committed so far.
+     * @returns {(event: KeyboardEvent|null) => boolean} true while a composition owns the key.
+     */
+    function useComposition() {
+      const composing = useRef(false);
+      const until = useRef(0);
+
+      useEffect(() => {
+        const start = () => {
+          composing.current = true;
+        };
+        const end = () => {
+          composing.current = false;
+          until.current = Date.now() + COMPOSITION_GRACE_MS;
+        };
+        document.addEventListener('compositionstart', start, true);
+        document.addEventListener('compositionend', end, true);
+        return () => {
+          document.removeEventListener('compositionstart', start, true);
+          document.removeEventListener('compositionend', end, true);
+        };
+      }, []);
+
+      return useCallback((event) => {
+        // oxlint-disable-next-line typescript/no-deprecated
+        if (event?.isComposing === true || event?.keyCode === 229) return true;
+        return composing.current || Date.now() < until.current;
+      }, []);
+    }
+
     const SEVERITY_LABEL = { 1: '致命', 2: '严重', 3: '一般', 4: '建议' };
     const SEVERITY_COLOR = {
       1: 'var(--dsw-alias-state-error-primary)',
@@ -570,6 +606,7 @@ window.__ModuleLoader__.load({
       const [saving, setSaving] = useState(false);
       const [error, setError] = useState('');
       const firstField = useRef(null);
+      const isComposing = useComposition();
 
       useEffect(() => {
         if (!open) return;
@@ -584,6 +621,9 @@ window.__ModuleLoader__.load({
 
       const submit = async (event) => {
         event.preventDefault();
+        /* Enter that closes a pinyin composition is the IME picking a
+           candidate, not the user asking to save. */
+        if (isComposing(event.nativeEvent ?? event)) return;
         if (saving) return;
         setSaving(true);
         setError('');

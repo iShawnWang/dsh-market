@@ -883,6 +883,56 @@ body[data-ds-dark-theme] .dsb-root {
       return () => element.remove();
     }
 
+    // ----------------------------------------------------------- composition
+    //
+    // A pinyin Enter that closes a composition is still a keydown, and every
+    // handler on this board that reacts to a key has to ignore it: blurring or
+    // preventDefault-ing that keydown makes the IME commit its buffer a second
+    // time, which is how an English word typed in a pinyin field used to arrive
+    // twice. Escape is the same story — it cancels the candidate window, so the
+    // drawer must not close on it.
+
+    /** Safari sends the closing keydown just after `compositionend`. */
+    const COMPOSITION_GRACE_MS = 10;
+
+    /**
+     * Composition state a keydown can trust.
+     * `isComposing` covers most engines; Safari's late closing keydown is caught
+     * by the short window after `compositionend`; `keyCode 229` is the legacy
+     * signal engines emit without `isComposing`. Listening on the document in
+     * the capture phase means one hook answers for every field in the subtree.
+     * @returns {(event: KeyboardEvent) => boolean} true while a composition owns the key.
+     */
+    function useComposition() {
+      const composing = useRef(false);
+      const until = useRef(0);
+
+      useEffect(() => {
+        const start = () => {
+          composing.current = true;
+        };
+        const end = () => {
+          composing.current = false;
+          until.current = Date.now() + COMPOSITION_GRACE_MS;
+        };
+        document.addEventListener('compositionstart', start, true);
+        document.addEventListener('compositionend', end, true);
+        return () => {
+          document.removeEventListener('compositionstart', start, true);
+          document.removeEventListener('compositionend', end, true);
+        };
+      }, []);
+
+      return useCallback(
+        (event) => {
+          // oxlint-disable-next-line typescript/no-deprecated
+          if (event?.isComposing === true || event?.keyCode === 229) return true;
+          return composing.current || Date.now() < until.current;
+        },
+        [],
+      );
+    }
+
     // ----------------------------------------------------------------- icons
     //
     // Every glyph on this board is a Lucide icon (https://lucide.dev, ISC),
@@ -1177,6 +1227,7 @@ body[data-ds-dark-theme] .dsb-root {
       const laneRefs = useRef({});
       const closingRef = useRef(false);
       const closeTimer = useRef(null);
+      const isComposing = useComposition();
 
       const load = useCallback(async () => {
         const payload = await call('/board');
@@ -1298,6 +1349,9 @@ body[data-ds-dark-theme] .dsb-root {
       useEffect(() => {
         const onKeyDown = (event) => {
           if (event.key !== 'Escape') return;
+          // Escape while a pinyin candidate window is open cancels the
+          // composition, not the card.
+          if (isComposing(event)) return;
           // A calendar open inside the drawer is the smaller thing: Escape
           // closes it and leaves the card open. The calendar's own listener
           // handles that case, so this one stands down.
@@ -1308,7 +1362,7 @@ body[data-ds-dark-theme] .dsb-root {
         };
         window.addEventListener('keydown', onKeyDown, true);
         return () => window.removeEventListener('keydown', onKeyDown, true);
-      }, [openCardId, closeDrawer]);
+      }, [openCardId, closeDrawer, isComposing]);
 
       const cardsOf = (columnId) => project?.cards.filter((card) => card.columnId === columnId) ?? [];
 
@@ -2014,6 +2068,7 @@ body[data-ds-dark-theme] .dsb-root {
       const [popover, setPopover] = useState(null);
       const titleRef = useRef(null);
       const panelRef = useRef(null);
+      const isComposing = useComposition();
 
       const needsHuman = card.needsHuman === true;
       const executing = card.executing === true;
@@ -2048,6 +2103,7 @@ body[data-ds-dark-theme] .dsb-root {
         };
         const onKeyDown = (event) => {
           if (event.key !== 'Escape') return;
+          if (isComposing(event)) return;
           event.preventDefault();
           event.stopPropagation();
           setCalendar(null);
@@ -2058,7 +2114,7 @@ body[data-ds-dark-theme] .dsb-root {
           document.removeEventListener('mousedown', onPointerDown, true);
           window.removeEventListener('keydown', onKeyDown, true);
         };
-      }, [calendar]);
+      }, [calendar, isComposing]);
 
       useEffect(() => {
         if (!card.title) titleRef.current?.focus();
@@ -2147,6 +2203,9 @@ body[data-ds-dark-theme] .dsb-root {
             onChange: (event) => setTitle(event.target.value),
             onBlur: commitTitle,
             onKeyDown: (event) => {
+              // Enter during a pinyin composition picks a candidate; blurring
+              // here would commit the buffer twice.
+              if (isComposing(event)) return;
               if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
                 commitTitle();
