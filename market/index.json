@@ -143,6 +143,19 @@
       },
       "versions": [
         {
+          "version": "0.3.5",
+          "publishTimestamp": 1796791358,
+          "source": {
+            "type": "git",
+            "url": "https://gh-proxy.com/github.com/iShawnWang/dsh-market",
+            "commit": "9b641fe6d324ab4ba5b697601dc1ab808489bdb8",
+            "path": "plugins/dsh-plugin-yq-release"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+          }
+        },
+        {
           "version": "0.3.4",
           "publishTimestamp": 1795687299,
           "source": {
@@ -324,6 +337,19 @@
       },
       "versions": [
         {
+          "version": "0.1.2",
+          "publishTimestamp": 1796791358,
+          "source": {
+            "type": "git",
+            "url": "https://gh-proxy.com/github.com/iShawnWang/dsh-market",
+            "commit": "9b641fe6d324ab4ba5b697601dc1ab808489bdb8",
+            "path": "plugins/dsh-plugin-zentao"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+          }
+        },
+        {
           "version": "0.1.1",
           "publishTimestamp": 1795590538,
           "source": {
@@ -495,6 +521,19 @@
         ]
       },
       "versions": [
+        {
+          "version": "0.2.3",
+          "publishTimestamp": 1796791358,
+          "source": {
+            "type": "git",
+            "url": "https://gh-proxy.com/github.com/iShawnWang/dsh-market",
+            "commit": "9b641fe6d324ab4ba5b697601dc1ab808489bdb8",
+            "path": "plugins/dsh-plugin-kanban"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+          }
+        },
         {
           "version": "0.2.2",
           "publishTimestamp": 1796549796,
