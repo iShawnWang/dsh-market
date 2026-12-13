@@ -802,9 +802,13 @@ function makeRoute(ctx, path, handler) {
   return {
     kind: 'exact',
     path: `${BRIDGE_PREFIX}${path}`,
-    handler: async (req, res) => {
+    // The host admits the request before calling us and hands the Peer over as
+    // the third argument, so the bridge inherits exactly the decision the rest
+    // of the API runs on.
+    auth: 'required',
+    handler: async (req, res, peer) => {
       const connection = ctx.get('connection');
-      const rejection = bridgeAuthRejection(req, connection);
+      const rejection = bridgeAuthRejection(req, connection, peer);
       if (rejection !== undefined) {
         writeJson(res, rejection, { error: 'host authentication required' });
         return;
@@ -848,13 +852,21 @@ function registerRoute(sctx, route) {
 }
 
 /**
- * Ask the connection service whether this request is authenticated. Fails
- * closed: without a decision from the service, the request is refused.
+ * Decide whether the host already authenticated this request. Fails closed.
+ *
+ * The webserver admits every `required` route before dispatch and passes the
+ * resulting Peer as the handler's third argument, so an admitted request is
+ * already verified: re-running the credential check here would verify the same
+ * cookies twice and disagree with the decision the rest of the API runs on.
+ * Only a host too old to hand a Peer over reaches the fallback, which asks the
+ * connection service the way this plugin used to.
  * @param {object} request - node request.
  * @param {object} [connection] - connection service.
+ * @param {object} [peer] - Peer the host admitted the request as.
  * @returns {number|undefined} status to refuse with, or undefined to allow.
  */
-function bridgeAuthRejection(request, connection) {
+function bridgeAuthRejection(request, connection, peer) {
+  if (peer !== undefined) return undefined;
   if (!connection) return 503;
   try {
     // dsh 0.2.3 replaced `requestRejection` with `admit`; keep both so one
