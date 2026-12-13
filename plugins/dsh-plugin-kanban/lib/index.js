@@ -855,12 +855,41 @@ function registerRoute(sctx, route) {
  * @returns {number|undefined} status to refuse with, or undefined to allow.
  */
 function bridgeAuthRejection(request, connection) {
-  if (!connection || typeof connection.requestRejection !== 'function') return 503;
+  if (!connection) return 503;
   try {
-    return connection.requestRejection(request) ?? undefined;
+    // dsh 0.2.3 replaced `requestRejection` with `admit`; keep both so one
+    // build serves either host.
+    if (typeof connection.admit === 'function') {
+      const admission = connection.admit(admissionFacts(request));
+      if (typeof admission?.rejection === 'number') return admission.rejection;
+      return admission?.peer === undefined ? 403 : undefined;
+    }
+    if (typeof connection.requestRejection === 'function') {
+      return connection.requestRejection(request) ?? undefined;
+    }
+    return 503;
   } catch {
     return 503;
   }
+}
+
+/**
+ * The request as `connection.admit` reads it: headers, socket, and an absolute
+ * `url`. The incoming `url` is only a path, while the host's own
+ * `webserver/authorize` hands this same check a full URL.
+ * @param {object} request - node request.
+ * @returns {object} admission facts.
+ */
+function admissionFacts(request) {
+  const host = request.headers?.host ?? 'localhost';
+  const scheme = request.socket?.encrypted === true ? 'https' : 'http';
+  let url;
+  try {
+    url = new URL(request.url ?? '/', `${scheme}://${host}`).href;
+  } catch {
+    url = `${scheme}://localhost/`;
+  }
+  return { method: request.method ?? 'GET', headers: request.headers, socket: request.socket, url };
 }
 
 /**
