@@ -142,14 +142,30 @@ function createRuntime(ctx) {
 /**
  * Adapt the workspace registry to the three fields the bridge needs.
  *
- * Explicit mapping, not spread: `path` and `title` are prototype getters on a
- * Workspace, so `JSON.stringify` — and therefore any route answer — drops them.
+ * Explicit mapping, not spread: `title` and (before 0.4) `path` are prototype
+ * getters on a Workspace, so `JSON.stringify` — and therefore any route answer
+ * — drops them. From 0.4, `Workspace.path` is gone: the directory lives in the
+ * workspace's default environment, reached through `environments.mainDirectory`.
  * @param {object} registry - workspace registry service.
  * @returns {object} narrow face.
  */
 function workspaceFace(registry) {
+  const mainDirectory = (workspace) => {
+    const environments = registry.environments;
+    if (environments !== undefined && typeof environments.mainDirectory === 'function') {
+      try {
+        return environments.mainDirectory(workspace.defaultEnvironmentId);
+      } catch {
+        return undefined;
+      }
+    }
+    // Hosts before 0.4 kept the directory directly on the Workspace.
+    return workspace.path;
+  };
   const project = (workspace) =>
-    workspace === undefined ? undefined : { id: workspace.id, path: workspace.path, title: workspace.title };
+    workspace === undefined
+      ? undefined
+      : { id: workspace.id, path: mainDirectory(workspace), title: workspace.title };
   return {
     get: (id) => project(registry.get(id)),
     list: () => registry.list().map(project),
