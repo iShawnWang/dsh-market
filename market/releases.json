@@ -69,6 +69,14 @@
   ],
   "dsh-auto-proxy": [
     {
+      "version": "0.3.1",
+      "publishTimestamp": 1798564004,
+      "engines": {
+        "dsh": ">=0.2.2-rc.1 <0.5.0-0"
+      },
+      "commit": "f0268829ac2465a0898cc42aa5d2bb8261730880"
+    },
+    {
       "version": "0.3.0",
       "publishTimestamp": 1795423949,
       "engines": {
