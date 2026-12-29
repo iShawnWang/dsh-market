@@ -1,7 +1,7 @@
 {
   "title": {
-    "en": "Local proxy fallback",
-    "zh": "本地代理兜底"
+    "en": "Automatic proxy discovery",
+    "zh": "代理自动发现"
   },
   "description": {
     "en": "Injects one short prompt section: direct access stays the default, and only after a network call actually fails should the agent consider that a local proxy may be running. A companion text file next to the plugin carries proxy addresses that worked on this machine, so one session's discovery is visible to the next.",

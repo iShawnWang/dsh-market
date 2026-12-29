@@ -90,7 +90,7 @@ plugin_manager install_bundle target="git+https://github.com/iShawnWang/dsh-mark
 
 ## 兼容性
 
-`engines.dsh`: `>=0.2.2-rc.1 <0.3.0-0`。依赖 `systemPrompt` 和 `sandboxPolicy` 两个服务。
+`engines.dsh`: `>=0.2.2-rc.1 <0.5.0-0`，已在 DSH 0.4.0-rc.2 验证。依赖 `systemPrompt`、`sandboxPolicy` 和 `agents` 三个服务。
 
 提示词不含任何平台专属命令，macOS、Linux、Windows 通用。记忆文件随插件目录走，
 重装或升级插件时从头开始积累。

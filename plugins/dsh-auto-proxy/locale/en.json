@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Local proxy fallback",
-    "description": "When a network call times out, tells the agent to find a local Clash/Mihomo/V2Ray proxy port and retry through it; direct access stays the default.",
+    "title": "Automatic proxy discovery",
+    "description": "Injects one short prompt section: direct access stays the default, and only after a network call actually fails should the agent consider that a local proxy may be running. A companion text file next to the plugin carries proxy addresses that worked on this machine, so one session's discovery is visible to the next.",
     "detail": "README.md"
   }
 }
